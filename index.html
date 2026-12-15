@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cyber Dodge: Starfighter (Max Lvl 100)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #1e1b4b, #06080f);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .game-wrapper {
+      width: 100%;
+      max-width: 390px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hud {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .hud span.val { color: #38bdf8; font-size: 13px; }
+    .hud span.coin { color: #facc15; }
+    .hud span.sh { color: #34d399; }
+    .btn-mute {
+      background: rgba(51, 65, 85, 0.7);
+      border: 1px solid #475569;
+      color: white;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #4f46e5;
+      box-shadow: 0 0 28px rgba(99, 102, 241, 0.4);
+      background-color: #070a12;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    .toast-ach {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      border: 1px solid #c084fc;
+      color: white;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: bold;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .toast-ach.show { transform: translateX(-50%) translateY(0); }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 18, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      z-index: 10;
+    }
+    .overlay h2 {
+      margin: 0 0 6px 0;
+      font-size: 21px;
+      background: linear-gradient(135deg, #38bdf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .overlay p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin: 0 0 14px 0;
+      line-height: 1.45;
+    }
+    .btn-play {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      color: white;
+      border: none;
+      padding: 11px 26px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+      margin-bottom: 10px;
+      width: 85%;
+    }
+    .menu-sub-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 85%;
+    }
+    .btn-sub {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .panel-box {
+      width: 100%;
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .item-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-card.unlocked { border-color: #6366f1; }
+    .item-title { font-size: 12.5px; font-weight: bold; color: #f8fafc; }
+    .item-sub { font-size: 10.5px; color: #94a3b8; }
+    .btn-skin {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-buy { background: #eab308; color: #0f172a; }
+    .btn-equip { background: #38bdf8; color: #0f172a; }
+    .btn-equipped { background: #10b981; color: white; }
+
+    .controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1.1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ctrl-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 15px 0;
+      border-radius: 13px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .ctrl-btn:active { background: #4f46e5; }
+    .btn-dash {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: #38bdf8;
+      color: white;
+      font-size: 13px;
+    }
+    .btn-dash.cd {
+      background: #1e293b;
+      border-color: #334155;
+      color: #64748b;
+    }
+    .hint {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-wrapper">
+    <div class="hud">
+      <div>SKOR: <span class="val" id="scoreEl">0</span></div>
+      <div>LVL: <span class="val" id="levelEl">1</span>/100</div>
+      <div>🛡️ <span class="val sh" id="shieldEl">0</span></div>
+      <div>🪙 <span class="val coin" id="coinEl">0</span></div>
+      <button class="btn-mute" id="btnMute" onclick="toggleMute()">🔊</button>
+    </div>
+
+    <div class="canvas-container">
+      <div class="toast-ach" id="toastAch">🏆 Achievement Terbuka!</div>
+      <canvas id="gameCanvas" width="360" height="470"></canvas>
+
+      <div class="overlay" id="menuOverlay">
+        <h2 id="menuTitle">✈️ STARFIGHTER DODGE</h2>
+        <p id="menuDesc">
+          5 Jenis Boss baru tiap 5 Level hingga <b>Level 100</b>!<br>
+          Ambil 💎 Koin (Combo!), 🛡️ Tameng (3x), & 🧲 Magnet (10s).<br>
+          Rekor Terbaik: <b style="color:#c084fc;" id="menuHigh">0</b>
+        </p>
+        <button class="btn-play" onclick="mulaiGame()">▶ MULAI TERBANG</button>
+        <div class="menu-sub-btns">
+          <button class="btn-sub" onclick="bukaHangar()">✈️ Hangar Jet</button>
+          <button class="btn-sub" onclick="bukaAchievement()">🏆 Achievement</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="hangarOverlay" style="display:none;">
+        <h2>✈️ HANGAR JET TEMPUR</h2>
+        <p style="margin-bottom:8px;">Koin Kamu: <b style="color:#facc15;" id="hangarCoins">0</b> 🪙</p>
+        <div class="panel-box" id="listSkin"></div>
+        <button class="btn-sub" style="width:60%;" onclick="tutupModal()">⬅ Kembali</button>
+      </div>
+
+      <div class="overlay" id="achOverlay" style="display:none;">
+        <h2>🏆 ACHIEVEMENT</h2>
+        <p style="margin-bottom:8px;">Selesaikan misi untuk gelar pilot terbaik!</p>
+        <div class="panel-box" id="listAch"></div>
+        <button class="btn-sub" style="width:60%;" onclick="tutupModal()">⬅ Kembali</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="btnLeft">◀ KIRI</button>
+      <button class="ctrl-btn btn-dash" id="btnDash" onclick="aktifkanDash()">⚡ DASH</button>
+      <button class="ctrl-btn" id="btnRight">KANAN ▶</button>
+    </div>
+    <div class="hint">Geser layar / tombol kiri-kanan • Auto-Laser aktif</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // ================= SOUND ENGINE =================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("btnMute").innerText = isMuted ? "🔇" : "🔊";
+    }
+
+    function playSound(jenis) {
+      if (isMuted) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (jenis === "shoot") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.06);
+        osc.start(now); osc.stop(now + 0.06);
+      } else if (jenis === "explode") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.16);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (jenis === "point") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.13);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (jenis === "powerup") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(350, now);
+        osc.frequency.linearRampToValueAtTime(750, now + 0.22);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+        osc.start(now); osc.stop(now + 0.24);
+      } else if (jenis === "dash") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(900, now);
+        osc.frequency.exponentialRampToValueAtTime(250, now + 0.14);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (jenis === "block") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.18);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (jenis === "gameover") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.48);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
+        osc.start(now); osc.stop(now + 0.48);
+      }
+    }
+
+    // ================= DATA PERSISTENT =================
+    let highScore = Number(localStorage.getItem("cd_high")) || 0;
+    let totalCoins = Number(localStorage.getItem("cd_coins")) || 0;
+    let ownedSkins = JSON.parse(localStorage.getItem("cd_skins")) || ["cyan"];
+    let equippedSkin = localStorage.getItem("cd_equipped") || "cyan";
+    let unlockedAch = JSON.parse(localStorage.getItem("cd_ach")) || [];
+
+    const SKINS_DATA = [
+      { id: "cyan", name: "F-22 Cyber Raptor", body: "#0284c7", wing: "#38bdf8", cockpit: "#e0f2fe", price: 0, desc: "Jet tempur taktis standar" },
+      { id: "violet", name: "X-99 Phantom Stealth", body: "#7e22ce", wing: "#c084fc", cockpit: "#fae8ff", price: 30, desc: "Pesawat siluman sayap ganda" },
+      { id: "gold", name: "Aurelia Solar Ace", body: "#ca8a04", wing: "#facc15", cockpit: "#fef9c3", price: 75, desc: "Jet elit berlapis emas murni" },
+      { id: "crimson", name: "Valkyrie Crimson", body: "#be123c", wing: "#fb7185", cockpit: "#ffe4e6", price: 150, desc: "Jet tempur supersonik terkuat" }
+    ];
+
+    const ACH_DATA = [
+      { id: "survive60", title: "⏱️ Survivor 60s", desc: "Bertahan hidup selama 60 detik dalam 1 ronde" },
+      { id: "gem10", title: "💎 Kolektor Kristal", desc: "Kumpulkan 10 kristal dalam 1 ronde" },
+      { id: "level10", title: "🔥 Pilot Veteran", desc: "Mencapai Level 10" },
+      { id: "bossKill", title: "👾 Boss Slayer", desc: "Berhasil mengalahkan Boss" },
+      { id: "buySkin", title: "✈️ Komandan Hangar", desc: "Membeli model jet baru di Hangar" },
+      { id: "level100", title: "👑 Legend Lvl 100", desc: "Mencapai batas maksimal Level 100!" }
+    ];
+
+    // 5 TIPE BOSS BERBEDA SETIAP KELIPATAN 5 LEVEL
+    const BOSS_TYPES = [
+      {
+        name: "👾 DREADNOUGHT BOSS",
+        color: "#7e22ce",
+        glow: "#c084fc",
+        laserColor: "#f43f5e",
+        w: 150,
+        baseSpeed: 1.5,
+        fireRate: 78,
+        pattern: "double"
+      },
+      {
+        name: "⚡ VIPER INTERCEPTOR",
+        color: "#0284c7",
+        glow: "#38bdf8",
+        laserColor: "#38bdf8",
+        w: 125,
+        baseSpeed: 2.8,
+        fireRate: 58,
+        pattern: "rapid"
+      },
+      {
+        name: "🔥 INFERNO TITAN",
+        color: "#c2410c",
+        glow: "#fb923c",
+        laserColor: "#fb923c",
+        w: 175,
+        baseSpeed: 1.2,
+        fireRate: 85,
+        pattern: "fan3"
+      },
+      {
+        name: "💠 NEXUS PHANTOM",
+        color: "#a16207",
+        glow: "#facc15",
+        laserColor: "#facc15",
+        w: 140,
+        baseSpeed: 2.3,
+        fireRate: 72,
+        pattern: "cross4"
+      },
+      {
+        name: "👑 OMEGA OVERLORD",
+        color: "#be123c",
+        glow: "#fb7185",
+        laserColor: "#ff2a55",
+        w: 185,
+        baseSpeed: 2.0,
+        fireRate: 68,
+        pattern: "omega5"
+      }
+    ];
+
+    document.getElementById("coinEl").innerText = totalCoins;
+    document.getElementById("menuHigh").innerText = highScore;
+
+    function unlockAchievement(id) {
+      if (unlockedAch.includes(id)) return;
+      unlockedAch.push(id);
+      localStorage.setItem("cd_ach", JSON.stringify(unlockedAch));
+      let ach = ACH_DATA.find(a => a.id === id);
+      if (ach) {
+        let toast = document.getElementById("toastAch");
+        toast.innerText = `🏆 Terbuka: ${ach.title}`;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+    }
+
+    // ================= GAME STATE =================
+    const MAX_LEVEL = 100;
+    let score = 0;
+    let level = 1;
+    let gameRunning = false;
+    let animId;
+    let frameCount = 0;
+    let spawnTimer = 0;
+    let gemsThisRun = 0;
+    let startTime = 0;
+    let lastDir = 1;
+    let shakeTimer = 0;
+    let combo = 1;
+    let comboTimer = 0;
+
+    let stars = [];
+    for (let i = 0; i < 45; i++) {
+      stars.push({
+        x: Math.random() * 360,
+        y: Math.random() * 470,
+        size: Math.random() * 2 + 0.5,
+        speed: Math.random() * 2.2 + 0.7
+      });
+    }
+
+    const player = {
+      x: 158,
+      y: 400,
+      w: 44,
+      h: 48,
+      speed: 6.5,
+      shields: 0,
+      maxShields: 3,
+      magnetTimer: 0,
+      dashCooldown: 0,
+      invulnTimer: 0,
+      moveLeft: false,
+      moveRight: false
+    };
+
+    let bullets = [];
+    let obstacles = [];
+    let items = [];
+    let particles = [];
+    let afterimages = [];
+
+    let boss = {
+      active: false,
+      x: 100,
+      y: 35,
+      w: 150,
+      h: 38,
+      dir: 1.6,
+      hp: 22,
+      maxHp: 22,
+      lastBossLevel: 0,
+      config: BOSS_TYPES[0]
+    };
+
+    function mulaiGame() {
+      initAudio();
+      score = 0;
+      level = 1;
+      gemsThisRun = 0;
+      startTime = Date.now();
+      combo = 1;
+      comboTimer = 0;
+      shakeTimer = 0;
+
+      bullets = [];
+      obstacles = [];
+      items = [];
+      particles = [];
+      afterimages = [];
+
+      player.x = canvas.width / 2 - player.w / 2;
+      player.shields = 0;
+      player.magnetTimer = 0;
+      player.dashCooldown = 0;
+      player.invulnTimer = 0;
+
+      boss.active = false;
+      boss.lastBossLevel = 0;
+
+      frameCount = 0;
+      spawnTimer = 0;
+      gameRunning = true;
+
+      document.getElementById("scoreEl").innerText = "0";
+      document.getElementById("levelEl").innerText = "1";
+      document.getElementById("shieldEl").innerText = "0";
+      document.getElementById("menuOverlay").style.display = "none";
+
+      cancelAnimationFrame(animId);
+      gameLoop();
+    }
+
+    function gameOver() {
+      gameRunning = false;
+      playSound("gameover");
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("cd_high", highScore);
+      }
+      localStorage.setItem("cd_coins", totalCoins);
+
+      document.getElementById("menuTitle").innerText = "💥 JET HANCUR";
+      document.getElementById("menuDesc").innerHTML = 
+        `Skor: <b style="color:#38bdf8;">${score}</b> (Lvl ${level}/${MAX_LEVEL}) • Koin: <b style="color:#facc15;">${totalCoins} 🪙</b><br>` +
+        `Rekor Tertinggi: <b style="color:#c084fc;">${highScore}</b>`;
+      document.querySelector(".btn-play").innerText = "🔄 TERBANG LAGI";
+      document.getElementById("menuOverlay").style.display = "flex";
+    }
+
+    function aktifkanDash() {
+      if (!gameRunning || player.dashCooldown > 0) return;
+
+      playSound("dash");
+      let arah = player.moveLeft ? -1 : (player.moveRight ? 1 : lastDir);
+      afterimages.push({ x: player.x, y: player.y, alpha: 0.85 });
+
+      player.x = Math.max(6, Math.min(canvas.width - player.w - 6, player.x + (arah * 92)));
+      player.invulnTimer = 26;
+      player.dashCooldown = 155;
+      shakeTimer = 6;
+      buatPartikel(player.x + player.w / 2, player.y + player.h / 2, "#38bdf8");
+    }
+
+    function buatPartikel(x, y, warna, jumlah = 10) {
+      for (let i = 0; i < jumlah; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 6.5,
+          vy: (Math.random() - 0.5) * 6.5,
+          life: 22,
+          color: warna
+        });
+      }
+    }
+
+    // ================= GAMBAR MODEL JET TEMPUR =================
+    function gambarModelPesawat(ctx, x, y, w, h, skinId, frame, isGhost = false) {
+      let skin = SKINS_DATA.find(s => s.id === skinId) || SKINS_DATA[0];
+      let cx = x + w / 2;
+
+      ctx.save();
+      if (!isGhost) {
+        ctx.shadowColor = skin.wing;
+        ctx.shadowBlur = 10;
+
+        let flameH = 10 + Math.sin(frame * 0.7) * 5 + Math.random() * 4;
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, y + h - 4);
+        ctx.lineTo(cx - 4, y + h + flameH);
+        ctx.lineTo(cx, y + h - 2);
+        ctx.lineTo(cx + 4, y + h + flameH);
+        ctx.lineTo(cx + 8, y + h - 4);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, y + h - 4);
+        ctx.lineTo(cx, y + h + flameH * 0.65);
+        ctx.lineTo(cx + 5, y + h - 4);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = skin.wing;
+      ctx.beginPath();
+      ctx.moveTo(cx, y + 12);
+      ctx.lineTo(x + w, y + h - 8);
+      ctx.lineTo(x + w - 4, y + h - 2);
+      ctx.lineTo(cx, y + h - 10);
+      ctx.lineTo(x + 4, y + h - 2);
+      ctx.lineTo(x, y + h - 8);
+      ctx.closePath();
+      ctx.fill();
+
+      if (skinId === "violet" || skinId === "crimson") {
+        ctx.beginPath();
+        ctx.moveTo(cx, y + 8);
+        ctx.lineTo(x + w - 6, y + 20);
+        ctx.lineTo(x + 6, y + 20);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = skin.body;
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, y + h - 12);
+      ctx.lineTo(cx - 14, y + h);
+      ctx.lineTo(cx - 4, y + h - 4);
+      ctx.moveTo(cx + 9, y + h - 12);
+      ctx.lineTo(cx + 14, y + h);
+      ctx.lineTo(cx + 4, y + h - 4);
+      ctx.fill();
+
+      ctx.fillStyle = skin.body;
+      ctx.beginPath();
+      ctx.moveTo(cx, y);
+      ctx.quadraticCurveTo(cx + 9, y + 14, cx + 7, y + h - 3);
+      ctx.lineTo(cx - 7, y + h - 3);
+      ctx.quadraticCurveTo(cx - 9, y + 14, cx, y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = skin.cockpit;
+      ctx.beginPath();
+      ctx.ellipse(cx, y + 18, 3.5, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(x + 4, y + h - 14, 2.5, 8);
+      ctx.fillRect(x + w - 6.5, y + h - 14, 2.5, 8);
+
+      ctx.restore();
+    }
+
+    // ================= BOSS FIGHT (5 JENIS BERGANTIAN TIAP 5 LEVEL) =================
+    function cekTriggerBoss() {
+      if (level >= 5 && level % 5 === 0 && !boss.active && boss.lastBossLevel !== level) {
+        let bossIndex = ((level / 5) - 1) % BOSS_TYPES.length;
+        let cfg = BOSS_TYPES[bossIndex];
+
+        boss.active = true;
+        boss.lastBossLevel = level;
+        boss.config = cfg;
+        boss.w = cfg.w;
+        // Darah Boss ikut meningkat bertahap sesuai level
+        boss.maxHp = 18 + Math.floor(level * 1.4);
+        boss.hp = boss.maxHp;
+        boss.x = canvas.width / 2 - boss.w / 2;
+        boss.dir = cfg.baseSpeed + Math.min(1.5, level * 0.015);
+        obstacles = [];
+        playSound("powerup");
+      }
+    }
+
+    function updateBoss() {
+      if (!boss.active) return;
+
+      let cfg = boss.config;
+      boss.x += boss.dir;
+      if (boss.x <= 8 || boss.x + boss.w >= canvas.width - 8) {
+        boss.dir *= -1;
+      }
+
+      // Kecepatan tembak Boss ikut meningkat di level tinggi
+      let intervalTembak = Math.max(36, cfg.fireRate - Math.floor(level * 0.2));
+      let spd = 3.1 + Math.min(2.2, level * 0.022);
+
+      if (frameCount % intervalTembak === 0) {
+        let cx = boss.x + boss.w / 2;
+        let cy = boss.y + boss.h;
+        let lCol = cfg.laserColor;
+
+        if (cfg.pattern === "double") {
+          obstacles.push({ x: cx - 22, y: cy, w: 12, h: 16, speed: spd, vx: -0.7, hp: 1, isBossLaser: true, color: lCol });
+          obstacles.push({ x: cx + 10, y: cy, w: 12, h: 16, speed: spd, vx: 0.7, hp: 1, isBossLaser: true, color: lCol });
+        } else if (cfg.pattern === "rapid") {
+          // Viper menembak terarah ke posisi pemain
+          let arahX = ((player.x + player.w / 2) - cx) * 0.012;
+          obstacles.push({ x: cx - 5, y: cy, w: 10, h: 20, speed: spd + 0.7, vx: arahX, hp: 1, isBossLaser: true, color: lCol });
+        } else if (cfg.pattern === "fan3") {
+          // Inferno Titan menembak 3 arah kipas
+          obstacles.push({ x: cx - 6, y: cy, w: 12, h: 16, speed: spd, vx: -1.3, hp: 1, isBossLaser: true, color: lCol });
+          obstacles.push({ x: cx - 6, y: cy, w: 12, h: 16, speed: spd + 0.2, vx: 0, hp: 1, isBossLaser: true, color: lCol });
+          obstacles.push({ x: cx - 6, y: cy, w: 12, h: 16, speed: spd, vx: 1.3, hp: 1, isBossLaser: true, color: lCol });
+        } else if (cfg.pattern === "cross4") {
+          // Nexus Phantom menembak 4 laser menyebar
+          [-1.6, -0.55, 0.55, 1.6].forEach(vxVal => {
+            obstacles.push({ x: cx - 5, y: cy, w: 10, h: 16, speed: spd + 0.2, vx: vxVal, hp: 1, isBossLaser: true, color: lCol });
+          });
+        } else if (cfg.pattern === "omega5") {
+          // Omega Overlord menembak 5 laser kipas lebar
+          [-1.9, -0.95, 0, 0.95, 1.9].forEach(vxVal => {
+            obstacles.push({ x: cx - 5, y: cy, w: 10, h: 18, speed: spd + 0.3, vx: vxVal, hp: 1, isBossLaser: true, color: lCol });
+          });
+        }
+      }
+    }
+
+    // ================= SPAWNER DENGAN SKALA KESULITAN HINGGA LEVEL 100 =================
+    function spawnObjek() {
+      if (boss.active) return;
+
+      spawnTimer++;
+      // Makin naik level (1 -> 100), jeda muncul rintangan makin rapat (115 frame -> 26 frame)
+      let intervalSpawn = Math.max(26, Math.round(115 - (level * 0.95)));
+
+      if (spawnTimer >= intervalSpawn) {
+        spawnTimer = 0;
+
+        // Jumlah blok muncul bersamaan meningkat di level tinggi (1 sampai 3 blok)
+        let jumlahBlok = 1;
+        if (level >= 8 && Math.random() < Math.min(0.65, level * 0.008)) jumlahBlok = 2;
+        if (level >= 35 && Math.random() < Math.min(0.45, (level - 30) * 0.007)) jumlahBlok = 3;
+
+        for (let b = 0; b < jumlahBlok; b++) {
+          let w = 26 + Math.random() * (22 + Math.min(20, level * 0.2));
+          let x = Math.random() * (canvas.width - w);
+          // Kecepatan jatuh rintangan naik bertahap hingga level 100
+          let speed = 1.85 + Math.min(4.2, level * 0.042) + Math.random() * 0.6;
+          // Ketahanan blok (HP) naik di level menengah & tinggi
+          let blockHp = level >= 45 ? 3 : (level >= 18 ? 2 : 1);
+          obstacles.push({ x, y: -30 - (b * 55), w, h: 18, speed, vx: 0, hp: blockHp, maxHp: blockHp });
+        }
+      }
+
+      if (frameCount % 80 === 0) {
+        let x = 22 + Math.random() * (canvas.width - 44);
+        let rand = Math.random();
+        let jenis = "gem";
+        if (rand < 0.24) jenis = "shield";
+        else if (rand < 0.40) jenis = "magnet";
+        items.push({ x, y: -25, r: 12, speed: 2.6 + Math.min(1.8, level * 0.018), type: jenis });
+      }
+    }
+
+    function update() {
+      frameCount++;
+
+      stars.forEach(st => {
+        st.y += st.speed + Math.min(3.5, level * 0.04);
+        if (st.y > canvas.height) {
+          st.y = 0;
+          st.x = Math.random() * canvas.width;
+        }
+      });
+
+      if (shakeTimer > 0) shakeTimer--;
+
+      if (comboTimer > 0) {
+        comboTimer--;
+        if (comboTimer <= 0) combo = 1;
+      }
+
+      let dashBtn = document.getElementById("btnDash");
+      if (player.dashCooldown > 0) {
+        player.dashCooldown--;
+        dashBtn.classList.add("cd");
+        dashBtn.innerText = `⏳ ${Math.ceil(player.dashCooldown / 60)}s`;
+      } else {
+        dashBtn.classList.remove("cd");
+        dashBtn.innerText = "⚡ DASH";
+      }
+
+      if (player.invulnTimer > 0) player.invulnTimer--;
+      if (player.magnetTimer > 0) player.magnetTimer--;
+
+      if (player.moveLeft && player.x > 6) {
+        player.x -= player.speed;
+        lastDir = -1;
+      }
+      if (player.moveRight && player.x < canvas.width - player.w - 6) {
+        player.x += player.speed;
+        lastDir = 1;
+      }
+
+      if (frameCount % 13 === 0) {
+        bullets.push({
+          x: player.x + player.w / 2 - 2.5,
+          y: player.y - 6,
+          w: 5,
+          h: 15,
+          speed: 10
+        });
+        playSound("shoot");
+      }
+
+      if ((Date.now() - startTime) >= 60000) unlockAchievement("survive60");
+
+      if (frameCount % 12 === 0) {
+        score += 1;
+        // Naik level tiap 150 poin, dibatasi maksimal hingga Level 100
+        let newLevel = Math.min(MAX_LEVEL, Math.floor(score / 150) + 1);
+        if (newLevel > level) {
+          level = newLevel;
+          if (level >= 10) unlockAchievement("level10");
+          if (level >= 100) unlockAchievement("level100");
+        }
+        document.getElementById("scoreEl").innerText = score;
+        document.getElementById("levelEl").innerText = level;
+      }
+
+      cekTriggerBoss();
+      updateBoss();
+      spawnObjek();
+
+      // Update Peluru Laser
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        let b = bullets[i];
+        b.y -= b.speed;
+
+        if (
+          boss.active &&
+          b.x < boss.x + boss.w &&
+          b.x + b.w > boss.x &&
+          b.y < boss.y + boss.h &&
+          b.y + b.h > boss.y
+        ) {
+          boss.hp -= 1;
+          buatPartikel(b.x, b.y, boss.config.glow, 4);
+          bullets.splice(i, 1);
+
+          if (boss.hp <= 0) {
+            boss.active = false;
+            score += 200;
+            totalCoins += 15 + Math.floor(level / 5) * 2;
+            shakeTimer = 15;
+            localStorage.setItem("cd_coins", totalCoins);
+            document.getElementById("coinEl").innerText = totalCoins;
+            document.getElementById("scoreEl").innerText = score;
+            playSound("explode");
+            buatPartikel(boss.x + boss.w / 2, boss.y + 18, "#facc15", 25);
+            unlockAchievement("bossKill");
+          }
+          continue;
+        }
+
+        let hitObstacle = false;
+        for (let j = obstacles.length - 1; j >= 0; j--) {
+          let o = obstacles[j];
+          if (
+            b.x < o.x + o.w &&
+            b.x + b.w > o.x &&
+            b.y < o.y + o.h &&
+            b.y + b.h > o.y
+          ) {
+            o.hp -= 1;
+            hitObstacle = true;
+            buatPartikel(b.x, b.y, "#fb7185", 4);
+
+            if (o.hp <= 0) {
+              if (!o.isBossLaser) score += 15;
+              document.getElementById("scoreEl").innerText = score;
+              playSound("explode");
+              shakeTimer = 4;
+              buatPartikel(o.x + o.w / 2, o.y + o.h / 2, o.color || "#ef4444", 10);
+              obstacles.splice(j, 1);
+            }
+            break;
+          }
+        }
+
+        if (hitObstacle || b.y < -20) bullets.splice(i, 1);
+      }
+
+      // Update Rintangan
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        let o = obstacles[i];
+        o.y += o.speed;
+        if (o.vx) o.x += o.vx;
+
+        if (
+          player.invulnTimer <= 0 &&
+          player.x + 7 < o.x + o.w &&
+          player.x + player.w - 7 > o.x &&
+          player.y + 7 < o.y + o.h &&
+          player.y + player.h - 5 > o.y
+        ) {
+          if (player.shields > 0) {
+            player.shields -= 1;
+            shakeTimer = 10;
+            document.getElementById("shieldEl").innerText = player.shields;
+            playSound("block");
+            buatPartikel(o.x + o.w / 2, o.y, "#38bdf8", 12);
+            obstacles.splice(i, 1);
+            continue;
+          } else {
+            shakeTimer = 16;
+            buatPartikel(player.x + player.w / 2, player.y + player.h / 2, "#ef4444", 22);
+            draw();
+            gameOver();
+            return;
+          }
+        }
+
+        if (o.y > canvas.height || o.x < -30 || o.x > canvas.width + 30) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      // Update Item Bonus
+      for (let i = items.length - 1; i >= 0; i--) {
+        let it = items[i];
+
+        if (player.magnetTimer > 0 && it.type === "gem") {
+          let dx = (player.x + player.w / 2) - it.x;
+          let dy = (player.y + player.h / 2) - it.y;
+          let dist = Math.hypot(dx, dy);
+          if (dist < 240 && dist > 1) {
+            it.x += (dx / dist) * 8.5;
+            it.y += (dy / dist) * 8.5;
+          } else {
+            it.y += it.speed;
+          }
+        } else {
+          it.y += it.speed;
+        }
+
+        let distX = Math.abs(it.x - (player.x + player.w / 2));
+        let distY = Math.abs(it.y - (player.y + player.h / 2));
+
+        if (distX < player.w / 2 + it.r && distY < player.h / 2 + it.r) {
+          if (it.type === "gem") {
+            let poinDapat = 30 * combo;
+            score += poinDapat;
+            combo = Math.min(5, combo + 1);
+            comboTimer = 240;
+            totalCoins += 1;
+            gemsThisRun += 1;
+            if (gemsThisRun >= 10) unlockAchievement("gem10");
+            localStorage.setItem("cd_coins", totalCoins);
+            document.getElementById("coinEl").innerText = totalCoins;
+            playSound("point");
+            buatPartikel(it.x, it.y, "#facc15");
+          } else if (it.type === "shield") {
+            if (player.shields < player.maxShields) player.shields += 1;
+            else score += 30;
+            document.getElementById("shieldEl").innerText = player.shields;
+            playSound("powerup");
+            buatPartikel(it.x, it.y, "#34d399");
+          } else if (it.type === "magnet") {
+            player.magnetTimer = 600;
+            playSound("powerup");
+            buatPartikel(it.x, it.y, "#f43f5e");
+          }
+          document.getElementById("scoreEl").innerText = score;
+          items.splice(i, 1);
+          continue;
+        }
+
+        if (it.y > canvas.height) items.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = afterimages.length - 1; i >= 0; i--) {
+        afterimages[i].alpha -= 0.08;
+        if (afterimages[i].alpha <= 0) afterimages.splice(i, 1);
+      }
+    }
+
+    function draw() {
+      ctx.save();
+      if (shakeTimer > 0) {
+        let dx = (Math.random() - 0.5) * 7;
+        let dy = (Math.random() - 0.5) * 7;
+        ctx.translate(dx, dy);
+      }
+
+      ctx.clearRect(-10, -10, canvas.width + 20, canvas.height + 20);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      stars.forEach(st => {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      let infoY = 34;
+      if (combo > 1) {
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`🔥 COMBO x${combo}`, 12, infoY);
+        infoY += 18;
+      }
+      if (player.magnetTimer > 0) {
+        ctx.fillStyle = "#fb7185";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`🧲 MAGNET: ${Math.ceil(player.magnetTimer / 60)}s`, 12, infoY);
+      }
+
+      if (player.magnetTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.5)";
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 46, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      afterimages.forEach(img => {
+        ctx.save();
+        ctx.globalAlpha = img.alpha * 0.5;
+        gambarModelPesawat(ctx, img.x, img.y, player.w, player.h, equippedSkin, frameCount, true);
+        ctx.restore();
+      });
+
+      gambarModelPesawat(ctx, player.x, player.y, player.w, player.h, equippedSkin, frameCount, false);
+
+      if (player.shields > 0) {
+        const warnaTameng = ["#38bdf8", "#c084fc", "#facc15"];
+        for (let s = 0; s < player.shields; s++) {
+          ctx.save();
+          ctx.strokeStyle = warnaTameng[s];
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(player.x + player.w / 2, player.y + player.h / 2, 27 + (s * 4), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.save();
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 8;
+      bullets.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+      ctx.restore();
+
+      // Gambar Boss Sesuai Tipe Level (Kelipatan 5)
+      if (boss.active) {
+        let cfg = boss.config;
+        ctx.save();
+        ctx.fillStyle = cfg.color;
+        ctx.shadowColor = cfg.glow;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.moveTo(boss.x + 20, boss.y);
+        ctx.lineTo(boss.x + boss.w - 20, boss.y);
+        ctx.lineTo(boss.x + boss.w, boss.y + 22);
+        ctx.lineTo(boss.x + boss.w - 28, boss.y + boss.h);
+        ctx.lineTo(boss.x + 28, boss.y + boss.h);
+        ctx.lineTo(boss.x, boss.y + 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cfg.name, boss.x + boss.w / 2, boss.y + 22);
+
+        let hpPersen = Math.max(0, boss.hp / boss.maxHp);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(30, 10, 300, 8);
+        ctx.fillStyle = cfg.glow;
+        ctx.fillRect(30, 10, 300 * hpPersen, 8);
+        ctx.restore();
+      }
+
+      ctx.save();
+      obstacles.forEach(o => {
+        ctx.fillStyle = o.color || (o.isBossLaser ? "#f43f5e" : "#ef4444");
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.roundRect(o.x, o.y, o.w, o.h, 5);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      items.forEach(it => {
+        ctx.save();
+        let warna = it.type === "gem" ? "#facc15" : (it.type === "shield" ? "#34d399" : "#f43f5e");
+        let ikon = it.type === "gem" ? "💎" : (it.type === "shield" ? "🛡️" : "🧲");
+        ctx.fillStyle = warna;
+        ctx.shadowColor = warna;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ikon, it.x, it.y + 4);
+        ctx.restore();
+      });
+
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+      });
+
+      ctx.restore();
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+      update();
+      draw();
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    // ================= HANGAR & ACHIEVEMENT UI =================
+    function bukaHangar() {
+      document.getElementById("menuOverlay").style.display = "none";
+      document.getElementById("hangarOverlay").style.display = "flex";
+      document.getElementById("hangarCoins").innerText = totalCoins;
+
+      let container = document.getElementById("listSkin");
+      container.innerHTML = "";
+
+      SKINS_DATA.forEach(skin => {
+        let isOwned = ownedSkins.includes(skin.id);
+        let isEquipped = equippedSkin === skin.id;
+
+        let btnHTML = "";
+        if (isEquipped) btnHTML = `<button class="btn-skin btn-equipped">Dipakai</button>`;
+        else if (isOwned) btnHTML = `<button class="btn-skin btn-equip" onclick="pakaiSkin('${skin.id}')">Pakai</button>`;
+        else btnHTML = `<button class="btn-skin btn-buy" onclick="beliSkin('${skin.id}', ${skin.price})">🪙 ${skin.price}</button>`;
+
+        container.innerHTML += `
+          <div class="item-card ${isOwned ? 'unlocked' : ''}">
+            <div>
+              <div class="item-title" style="color:${skin.wing};">✈️ ${skin.name}</div>
+              <div class="item-sub">${skin.desc}</div>
+            </div>
+            ${btnHTML}
+          </div>
+        `;
+      });
+    }
+
+    function beliSkin(id, harga) {
+      if (totalCoins < harga) {
+        alert("Koin belum cukup! Kumpulkan lebih banyak kristal 💎.");
+        return;
+      }
+      totalCoins -= harga;
+      ownedSkins.push(id);
+      equippedSkin = id;
+
+      localStorage.setItem("cd_coins", totalCoins);
+      localStorage.setItem("cd_skins", JSON.stringify(ownedSkins));
+      localStorage.setItem("cd_equipped", equippedSkin);
+      document.getElementById("coinEl").innerText = totalCoins;
+
+      playSound("point");
+      unlockAchievement("buySkin");
+      bukaHangar();
+    }
+
+    function pakaiSkin(id) {
+      equippedSkin = id;
+      localStorage.setItem("cd_equipped", equippedSkin);
+      playSound("dash");
+      bukaHangar();
+    }
+
+    function bukaAchievement() {
+      document.getElementById("menuOverlay").style.display = "none";
+      document.getElementById("achOverlay").style.display = "flex";
+
+      let container = document.getElementById("listAch");
+      container.innerHTML = "";
+
+      ACH_DATA.forEach(a => {
+        let done = unlockedAch.includes(a.id);
+        container.innerHTML += `
+          <div class="item-card ${done ? 'unlocked' : ''}" style="opacity:${done ? '1' : '0.55'};">
+            <div>
+              <div class="item-title">${done ? '✅' : '🔒'} ${a.title}</div>
+              <div class="item-sub">${a.desc}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function tutupModal() {
+      document.getElementById("hangarOverlay").style.display = "none";
+      document.getElementById("achOverlay").style.display = "none";
+      document.getElementById("menuOverlay").style.display = "flex";
+    }
+
+    // ================= KONTROL =================
+    const btnLeft = document.getElementById("btnLeft");
+    const btnRight = document.getElementById("btnRight");
+
+    btnLeft.addEventListener("touchstart", e => { e.preventDefault(); player.moveLeft = true; });
+    btnLeft.addEventListener("touchend", () => player.moveLeft = false);
+    btnLeft.addEventListener("mousedown", () => player.moveLeft = true);
+    btnLeft.addEventListener("mouseup", () => player.moveLeft = false);
+
+    btnRight.addEventListener("touchstart", e => { e.preventDefault(); player.moveRight = true; });
+    btnRight.addEventListener("touchend", () => player.moveRight = false);
+    btnRight.addEventListener("mousedown", () => player.moveRight = true);
+    btnRight.addEventListener("mouseup", () => player.moveRight = false);
+
+    canvas.addEventListener("touchmove", e => {
+      e.preventDefault();
+      if (!gameRunning) return;
+      let rect = canvas.getBoundingClientRect();
+      let scaleX = canvas.width / rect.width;
+      let touchX = (e.touches[0].clientX - rect.left) * scaleX;
+      lastDir = touchX < player.x + player.w / 2 ? -1 : 1;
+      player.x = Math.max(6, Math.min(canvas.width - player.w - 6, touchX - player.w / 2));
+    }, { passive: false });
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" || e.key === "a") player.moveLeft = true;
+      if (e.key === "ArrowRight" || e.key === "d") player.moveRight = true;
+      if (e.key === " ") aktifkanDash();
+    });
+    window.addEventListener("keyup", e => {
+      if (e.key === "ArrowLeft" || e.key === "a") player.moveLeft = false;
+      if (e.key === "ArrowRight" || e.key === "d") player.moveRight = false;
+    });
+  </script>
+
+</body>
+</html>
